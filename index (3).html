@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For You, My Love</title>
+<meta name="description" content="A little corner of the internet, made only for you.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💗</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,400;1,9..144,600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blush:#ffe9f0; --petal:#ffb7cf; --rose:#ff4f84; --berry:#6e1a45; --cream:#fff6f9;
+  --serif:'Fraunces',Georgia,serif; --sans:'Nunito',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--berry);background:linear-gradient(160deg,#ffd9e6 0%,#ffeef3 45%,#ffc9dc 100%);background-attachment:fixed;line-height:1.7;overflow-x:hidden}
+canvas#stage{position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:pan-y}
+main{position:relative;z-index:1;pointer-events:none}
+main *{pointer-events:auto}
+section{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:8vh 7vw}
+.hero{justify-content:flex-end;padding-bottom:9vh}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(2.6rem,9vw,7rem);line-height:1;letter-spacing:-.02em;max-width:12ch}
+h1 em{font-style:italic;font-weight:600;color:var(--rose)}
+.hint{margin-top:1.2rem;font-size:1rem;opacity:.75}
+h2{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(1.8rem,4.5vw,3rem);margin-bottom:1.4rem}
+.panel{max-width:34rem;background:rgba(255,246,249,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:2rem 2.2rem;border-radius:2.2rem 2.2rem 2.2rem .5rem}
+.right{align-items:flex-end;text-align:left}
+.reasons{list-style:none}
+.reasons li{font-family:var(--serif);font-size:1.25rem;padding:.8rem 0;border-bottom:1px solid rgba(110,26,69,.15);line-height:1.4}
+.reasons li:last-child{border:0}
+.days{font-family:var(--serif);font-size:clamp(4rem,14vw,9rem);line-height:1;color:var(--rose);font-weight:600}
+.letter p{font-family:var(--serif);font-size:1.2rem;margin-bottom:1rem}
+.sign{font-style:italic;color:var(--rose)}
+footer{position:relative;z-index:1;text-align:center;padding:3rem 1rem 4rem;font-size:.95rem}
+@media(max-width:700px){section{padding:6vh 5vw}.panel{padding:1.5rem}.right{align-items:flex-start}}
+section.short{min-height:75vh}
+.coupons{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem}
+.coupon{position:relative;height:10rem;border:0;background:none;perspective:700px;cursor:pointer;font:inherit;color:inherit}
+.coupon .face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;border-radius:1.4rem 1.4rem 1.4rem .3rem;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .7s;line-height:1.3}
+.coupon .front{background:linear-gradient(135deg,#ff7aa5,#ff4f84);color:#fff;font-family:var(--serif);font-size:1.15rem}
+.coupon .back{background:#fff;color:var(--berry);transform:rotateY(180deg);font-size:.95rem;box-shadow:0 0 0 2px var(--petal) inset}
+.coupon[data-open=true] .front{transform:rotateY(180deg)}
+.coupon[data-open=true] .back{transform:rotateY(360deg)}
+.coupons.one{grid-template-columns:1fr;max-width:20rem;margin-bottom:1.2rem}
+.coupon .back{flex-direction:column}
+.coupon .back small{display:block;margin-top:.4rem;opacity:.85;font-size:.9rem}
+#giftwait{margin-top:1rem;font-family:var(--serif);font-style:italic;font-size:1.2rem}
+.big{font:inherit;font-weight:600;font-size:1.1rem;padding:1rem 2rem;border:0;border-radius:999px;background:linear-gradient(135deg,#ff7aa5,#ff4f84);color:#fff;cursor:pointer;box-shadow:0 14px 28px -12px rgba(255,79,132,.8);transition:transform .15s}
+.big:active{transform:scale(.96)}
+.big:focus-visible{outline:3px solid var(--berry);outline-offset:3px}
+#missmsg{font-family:var(--serif);font-style:italic;font-size:1.3rem;margin-top:1.2rem;min-height:2.6em}
+#toast{position:fixed;left:50%;bottom:6vh;z-index:5;transform:translate(-50%,20px);max-width:min(90vw,26rem);padding:.8rem 1.4rem;border-radius:999px;background:var(--berry);color:#fff;text-align:center;font-size:.98rem;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+body.locked{overflow:hidden}
+#lock{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:1.5rem;overflow:hidden;background:radial-gradient(circle at 50% 25%,rgba(255,240,246,.45),rgba(255,150,190,.55));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:opacity .9s .15s}
+#lock.open{opacity:0;pointer-events:none}
+#lock .floaties{position:absolute;inset:0;pointer-events:none}
+#lock .floaties span{position:absolute;bottom:-12%;color:#fff;opacity:.55;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-120vh) rotate(25deg);opacity:0}}
+#lock .box{position:relative;width:100%;max-width:23rem;text-align:center;padding:2.6rem 2rem 2.2rem;background:rgba(255,246,249,.82);border:1px solid rgba(255,255,255,.9);border-radius:2.8rem 2.8rem 2.8rem .7rem;box-shadow:0 30px 70px -25px rgba(255,79,132,.55),0 2px 0 rgba(255,255,255,.8) inset;transition:transform .8s}
+#lock.open .box{transform:scale(1.12)}
+#lock .lockheart{width:5rem;height:5rem;margin:-4.6rem auto 1rem;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#ff7aa5,#ff4f84);box-shadow:0 12px 30px -6px rgba(255,79,132,.7);animation:beat 1.6s ease-in-out infinite}
+#lock .lockheart svg{width:2.4rem;fill:#fff}
+#lock.open .lockheart{animation-duration:.35s}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.12)}24%{transform:scale(1)}36%{transform:scale(1.08)}}
+#lock h2{font-size:2.3rem;line-height:1.1;margin:0 0 .6rem}
+#lock p{opacity:.8;margin-bottom:1.4rem;font-size:.98rem}
+#lock input{width:100%;font:inherit;font-size:1.1rem;text-align:center;letter-spacing:.12em;padding:.95rem 1rem;border:2px solid var(--petal);border-radius:999px;background:#fff;color:var(--berry);outline:none;transition:border-color .2s,box-shadow .2s}
+#lock input::placeholder{letter-spacing:0;color:#c48aa5}
+#lock input:focus{border-color:var(--rose);box-shadow:0 0 0 5px rgba(255,79,132,.18)}
+#lock button{width:100%;margin-top:.9rem;font:inherit;font-weight:600;font-size:1.05rem;padding:.95rem 2rem;border:0;border-radius:999px;background:linear-gradient(135deg,#ff7aa5,#ff4f84);color:#fff;cursor:pointer;box-shadow:0 12px 24px -10px rgba(255,79,132,.8);transition:transform .15s}
+#lock button:hover{transform:translateY(-2px)}
+#lock button:active{transform:scale(.97)}
+#lock button:focus-visible{outline:3px solid var(--berry);outline-offset:3px}
+#lockmsg{min-height:1.5em;margin:.7rem 0 0;font-size:.92rem;color:var(--berry)}
+#lock.shake .box{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#lock.shake .box,#lock .lockheart,#lock .floaties span{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="lock">
+  <div class="floaties" id="floaties" aria-hidden="true"></div>
+  <form class="box" id="lockform" autocomplete="off">
+    <div class="lockheart" aria-hidden="true"><svg viewBox="0 0 32 29"><path d="M23.6 0c-3.4 0-5.7 2.1-7.6 4.6C14.1 2.1 11.8 0 8.4 0 3.8 0 0 3.7 0 8.3c0 7.5 8.4 11.1 16 20.7 7.6-9.6 16-13.2 16-20.7C32 3.7 28.2 0 23.6 0z"/></svg></div>
+    <h2>Just for you</h2>
+    <p id="lockhint"></p>
+    <input id="lockinput" type="password" placeholder="Type our secret word" aria-label="Password">
+    <p id="lockmsg" role="status"></p>
+    <button type="submit">Open my heart</button>
+  </form>
+</div><script>
+document.getElementById('lockform').addEventListener('submit', function(e){ e.preventDefault(); });
+(function(){var f=document.getElementById('floaties');for(var i=0;i<14;i++){var h=document.createElement('span');h.textContent='\u2665';h.style.left=(Math.random()*100)+'%';h.style.fontSize=(14+Math.random()*26)+'px';h.style.animationDuration=(7+Math.random()*8)+'s';h.style.animationDelay=(-Math.random()*12)+'s';f.appendChild(h);}})();
+window.addEventListener('error', function(e){
+  var m = document.getElementById('lockmsg');
+  if (m) m.textContent = 'Page error: ' + e.message + ' (line ' + e.lineno + '). Check the text you edited near EDIT THIS PART.';
+});
+</script>
+<main>
+  <section class="hero">
+    <h1 id="title"></h1>
+    <p class="hint">Tap the heart, pop the little ones floating around, and open the gift. Then scroll down, there is more for you.</p>
+  </section>
+  <section class="right">
+    <div class="panel">
+      <h2>Why I love you</h2>
+      <ul class="reasons" id="reasons"></ul>
+    </div>
+  </section>
+  <section>
+    <div class="panel">
+      <h2>Days of loving you</h2>
+      <div class="days" id="days">0</div>
+      <p id="since"></p>
+    </div>
+  </section>
+  <section class="short" id="giftsec">
+    <div class="panel">
+      <h2>Little gifts for you</h2>
+      <p id="giftinfo" style="margin-bottom:1.2rem"></p>
+      <div class="coupons one" id="coupons"></div>
+      <button class="big" id="pick" type="button">Pick my gift</button>
+      <button class="big" id="done" type="button" hidden>We did it</button>
+      <p id="giftwait" role="status"></p>
+    </div>
+  </section>
+  <section class="right short">
+    <div class="panel">
+      <h2>Miss me?</h2>
+      <button class="big" id="miss" type="button">Press when you miss me</button>
+      <p id="missmsg" role="status"></p>
+    </div>
+  </section>
+  <section class="right">
+    <div class="panel letter">
+      <h2>A letter for you</h2>
+      <div id="letter"></div>
+      <p class="sign" id="sign"></p>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<footer id="foot"></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============ EDIT THIS PART ============ */
+const CONFIG = {
+  herName: "Her Name",          // her name or nickname
+  yourName: "Your Name",        // your name
+  password: "iloveyou",         // the password she types (not case sensitive)
+  hint: "Hint: the day we met, or something only we know.", // shown on the lock screen
+  giftMessage: "Your gifts are waiting. Let me take you there!", // shown when she taps the 3D gift
+  giftWaitHours: 24,            // how long she waits after finishing a gift before she can pick the next one (0.5 = 30 minutes)
+  pops: [                       // shown one by one as she pops the floating hearts
+    "You make me smile.",
+    "You are my favourite person.",
+    "I am so lucky to have you.",
+    "You are beautiful, inside and out.",
+    "Every day with you is a good day."
+  ],
+  coupons: [                    // the gifts: she picks one at random. front is the title, back is the promise
+    {front:"One free hug", back:"Redeem any time. No limit."},
+    {front:"Movie night", back:"You pick the movie, I bring the snacks."},
+    {front:"Breakfast in bed", back:"Valid on any weekend you choose."},
+    {front:"A long massage", back:"Thirty minutes, no complaints from me."}
+  ],
+  missMe: [                     // shown at random when she presses the button
+    "I am thinking about you right now.",
+    "Close your eyes. I am hugging you.",
+    "Soon, I promise. I miss you too.",
+    "You are my favourite thought today."
+  ],
+  startDate: "2024-02-14",      // the day you got together (YYYY-MM-DD)
+  reasons: [
+    "Your laugh makes any bad day feel small.",
+    "You see the best in me, even when I forget it.",
+    "Being with you feels like home.",
+    "You make ordinary moments feel special.",
+    "I love who I am when I am with you."
+  ],
+  letter: [
+    "I wanted to build you something that could not fit in a text message.",
+    "You are the best part of my days, and I am thankful for you every single one of them.",
+    "Thank you for loving me. I love you very, very much."
+  ]
+};
+/* ======================================== */
+
+// ---- fill in the text (runs only after the right password) ----
+function fill(){
+document.getElementById('title').innerHTML = `I love you, <em>${CONFIG.herName}</em>`;
+document.getElementById('reasons').innerHTML = CONFIG.reasons.map(r => `<li>${r}</li>`).join('');
+document.getElementById('letter').innerHTML = CONFIG.letter.map(p => `<p>${p}</p>`).join('');
+document.getElementById('sign').textContent = `Forever yours, ${CONFIG.yourName}`;
+document.getElementById('foot').textContent = `Made with love, for ${CONFIG.herName}.`;
+const start = new Date(CONFIG.startDate + 'T00:00:00');
+document.getElementById('days').textContent = Math.max(0, Math.floor((Date.now() - start) / 864e5)).toLocaleString();
+document.getElementById('since').textContent = `Since ${start.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})}, and I would choose you again every day.`;
+initGifts();
+}
+
+// ---- lock screen ----
+const lockEl = document.getElementById('lock');
+const lockInput = document.getElementById('lockinput');
+const lockMsg = document.getElementById('lockmsg');
+document.getElementById('lockhint').textContent = CONFIG.hint;
+document.body.classList.add('locked');
+lockInput.focus();
+document.getElementById('lockform').addEventListener('submit', e => {
+  e.preventDefault();
+  if (lockInput.value.trim().toLowerCase() === CONFIG.password.trim().toLowerCase()) {
+    document.body.classList.remove('locked');
+    lockEl.classList.add('open');
+    setTimeout(() => lockEl.remove(), 800);
+    try { fill(); } catch (err) { console.error(err); }
+  } else {
+    lockMsg.textContent = 'Not quite, try again.';
+    lockEl.classList.remove('shake'); void lockEl.offsetWidth; lockEl.classList.add('shake');
+    lockInput.select();
+  }
+});
+
+// ---- random gifts with a waiting time ----
+const GKEY = 'loveGiftState';
+let G = {};
+try { G = JSON.parse(localStorage.getItem(GKEY)) || {}; } catch (e) { G = {}; }
+G.used = G.used || [];
+function saveG() { try { localStorage.setItem(GKEY, JSON.stringify(G)); } catch (e) {} }
+function fmtLeft(ms) {
+  const t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
+  return (h ? h + ' h ' : '') + (h || m ? m + ' min ' : '') + sec + ' s';
+}
+function renderGifts() {
+  const card = document.getElementById('giftcard');
+  if (!card) return;
+  const pick = document.getElementById('pick'), done = document.getElementById('done');
+  const wait = document.getElementById('giftwait'), info = document.getElementById('giftinfo');
+  const left = (G.readyAt || 0) - Date.now();
+  const g = CONFIG.coupons[G.pending];
+  if (g) {
+    card.querySelector('.back').innerHTML = g.front + '<small>' + g.back + '</small>';
+    card.setAttribute('data-open', 'true');
+    pick.hidden = true; done.hidden = false; wait.textContent = '';
+    info.textContent = 'This one is yours. When we have done it together, tap the button.';
+  } else if (left > 0) {
+    card.setAttribute('data-open', 'false');
+    pick.hidden = true; done.hidden = true;
+    wait.textContent = 'Next gift in ' + fmtLeft(left);
+    info.textContent = 'Good things take a little waiting.';
+  } else {
+    card.setAttribute('data-open', 'false');
+    pick.hidden = false; done.hidden = true; wait.textContent = '';
+    info.textContent = 'Pick a surprise. It is chosen at random.';
+  }
+}
+function initGifts() {
+  document.getElementById('coupons').innerHTML = '<div class="coupon" id="giftcard" data-open="false"><span class="face front">A surprise is waiting for you</span><span class="face back"></span></div>';
+  renderGifts();
+  setInterval(renderGifts, 1000);
+}
+document.getElementById('pick').addEventListener('click', () => {
+  const all = CONFIG.coupons.map((_, i) => i);
+  let pool = all.filter(i => !G.used.includes(i));
+  if (!pool.length) { G.used = []; pool = all; }
+  G.pending = pool[Math.floor(Math.random() * pool.length)];
+  saveG(); renderGifts();
+  if (window.loveBurst) window.loveBurst();
+});
+document.getElementById('done').addEventListener('click', () => {
+  if (typeof G.pending === 'number') G.used.push(G.pending);
+  G.pending = null;
+  G.readyAt = Date.now() + (Number(CONFIG.giftWaitHours) || 0) * 3600000;
+  saveG(); renderGifts();
+  if (window.loveBurst) window.loveBurst();
+});
+
+// ---- "miss me" button ----
+document.getElementById('miss').addEventListener('click', () => {
+  const list = CONFIG.missMe;
+  document.getElementById('missmsg').textContent = list[Math.floor(Math.random() * list.length)];
+  if (window.loveBurst) window.loveBurst();
+});
+
+// ---- 3D scene ----
+function start3D(){
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.z = 9;
+
+scene.add(new THREE.AmbientLight(0xffe0ec, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 1.1); sun.position.set(4, 6, 6); scene.add(sun);
+const glow = new THREE.PointLight(0xff6fa0, 1.4, 30); glow.position.set(-4, -2, 5); scene.add(glow);
+
+// heart geometry
+function heartShape(){
+  const s = new THREE.Shape();
+  s.moveTo(.25,.25);
+  s.bezierCurveTo(.25,.25,.2,0,0,0);
+  s.bezierCurveTo(-.3,0,-.3,.35,-.3,.35);
+  s.bezierCurveTo(-.3,.55,-.1,.77,.25,.95);
+  s.bezierCurveTo(.6,.77,.8,.55,.8,.35);
+  s.bezierCurveTo(.8,.35,.8,0,.5,0);
+  s.bezierCurveTo(.35,0,.25,.25,.25,.25);
+  return s;
+}
+const geo = new THREE.ExtrudeGeometry(heartShape(), {depth:.35, bevelEnabled:true, bevelThickness:.16, bevelSize:.14, bevelSegments:10, curveSegments:24});
+geo.center(); geo.rotateZ(Math.PI); // flip so the point faces down
+
+const hero = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({color:0xff4f84, roughness:.28, metalness:.05, clearcoat:1, clearcoatRoughness:.12}));
+hero.scale.setScalar(3.4);
+scene.add(hero);
+
+// floating little hearts
+const shades = [0xff7aa5, 0xffb7cf, 0xff4f84, 0xffd1e0, 0xe83e78];
+const minis = [];
+for(let i=0;i<30;i++){
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color:shades[i%shades.length], roughness:.4}));
+  const r = 3 + Math.random()*6, a = Math.random()*Math.PI*2;
+  m.position.set(Math.cos(a)*r, (Math.random()-.5)*12, -2 - Math.random()*6 + Math.sin(a)*2);
+  m.scale.setScalar(.25 + Math.random()*.5);
+  m.userData = {spin:(Math.random()-.5)*.02, bob:Math.random()*6, base:m.position.y, x:m.position.x};
+  scene.add(m); minis.push(m);
+}
+
+// tiny sparkles
+const sp = new Float32Array(300*3);
+for(let i=0;i<sp.length;i++) sp[i] = (Math.random()-.5)*28;
+const sparkles = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(sp,3)), new THREE.PointsMaterial({color:0xffffff, size:.07, transparent:true, opacity:.85}));
+scene.add(sparkles);
+
+// orbiting halo with a little glowing pearl
+const halo = new THREE.Group();
+halo.add(new THREE.Mesh(new THREE.TorusGeometry(3.3,.035,12,120), new THREE.MeshStandardMaterial({color:0xfff0f5, metalness:.5, roughness:.25})));
+const orbit = new THREE.Group();
+const orb = new THREE.Mesh(new THREE.SphereGeometry(.16,24,24), new THREE.MeshStandardMaterial({color:0xfff6f9, emissive:0xff9ec0, emissiveIntensity:.8}));
+orb.position.x = 3.3; orbit.add(orb); halo.add(orbit);
+halo.rotation.x = 1.15; halo.rotation.y = .35;
+scene.add(halo);
+
+// twinkly stars
+const starGeo = new THREE.OctahedronGeometry(.18);
+const stars = [];
+for(let i=0;i<16;i++){
+  const st = new THREE.Mesh(starGeo, new THREE.MeshStandardMaterial({color:0xffe29a, emissive:0xffc857, emissiveIntensity:.5, roughness:.3}));
+  st.position.set((Math.random()-.5)*16, (Math.random()-.5)*12, -1 - Math.random()*4);
+  st.scale.setScalar(.6 + Math.random()*1.2);
+  st.userData = {spin:.01 + Math.random()*.03};
+  scene.add(st); stars.push(st);
+}
+
+// a gift she can tap
+const gift = new THREE.Group();
+const pinkM = new THREE.MeshStandardMaterial({color:0xffb7cf, roughness:.4});
+const ribM = new THREE.MeshStandardMaterial({color:0xff4f84, roughness:.3});
+gift.add(new THREE.Mesh(new THREE.BoxGeometry(1.2,.9,1.2), pinkM));
+const lid = new THREE.Mesh(new THREE.BoxGeometry(1.3,.28,1.3), pinkM); lid.position.y = .59; gift.add(lid);
+const rb1 = new THREE.Mesh(new THREE.BoxGeometry(.24,1.2,1.34), ribM); rb1.position.y = .3; gift.add(rb1);
+const rb2 = new THREE.Mesh(new THREE.BoxGeometry(1.34,1.2,.24), ribM); rb2.position.y = .3; gift.add(rb2);
+const bowGeo = new THREE.TorusGeometry(.2,.07,10,24);
+const bow1 = new THREE.Mesh(bowGeo, ribM); bow1.position.set(-.2,.88,0); bow1.rotation.y = .5; gift.add(bow1);
+const bow2 = new THREE.Mesh(bowGeo, ribM); bow2.position.set(.2,.88,0); bow2.rotation.y = -.5; gift.add(bow2);
+gift.scale.setScalar(.95);
+scene.add(gift);
+
+// bursts of hearts
+const bursts = [];
+function burst(pos, n){
+  n = n || 14;
+  for(let i=0;i<n;i++){
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color:shades[i%shades.length], transparent:true, opacity:1}));
+    m.scale.setScalar(.22);
+    m.position.copy(pos || hero.position);
+    const a = Math.random()*Math.PI*2, up = .03 + Math.random()*.06;
+    m.userData = {v:new THREE.Vector3(Math.cos(a)*.07*(.5+Math.random()), up, Math.sin(a)*.05)};
+    scene.add(m); bursts.push(m);
+  }
+  if(!pos) pulse = 1;
+}
+let pulse = 0;
+window.loveBurst = () => burst(new THREE.Vector3(0, camera.position.y - .5, 1.5), 26);
+
+// little message bubble
+const toastEl = document.getElementById('toast');
+let toastT;
+function toast(msg){
+  toastEl.textContent = msg; toastEl.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 3200);
+}
+
+// tap the gift, pop the hearts, or tap the big heart
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let popped = 0;
+addEventListener('pointerdown', e => {
+  if(e.target.closest('.panel, button, a, input, #lock')) return;
+  ndc.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
+  ray.setFromCamera(ndc, camera);
+  if(ray.intersectObject(gift, true).length){ burst(gift.position, 22); toast(CONFIG.giftMessage); document.getElementById('giftsec').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}); return; }
+  const hit = ray.intersectObjects(minis.filter(m => m.visible))[0];
+  if(hit){
+    hit.object.visible = false; popped++; burst(hit.object.position, 6);
+    if(popped >= minis.length){
+      popped = 0; minis.forEach(x => x.visible = true);
+      toast('You popped every single one. I love you more than all of them.');
+    } else {
+      toast(popped + ' of ' + minis.length + ': ' + CONFIG.pops[(popped-1) % CONFIG.pops.length]);
+    }
+    return;
+  }
+  if(e.target.closest('.hero') || e.target === canvas) burst();
+});
+
+// pointer + scroll
+const mouse = {x:0, y:0};
+addEventListener('pointermove', e => { mouse.x = e.clientX/innerWidth*2-1; mouse.y = e.clientY/innerHeight*2-1; });
+let scrollP = 0;
+addEventListener('scroll', () => { scrollP = Math.min(1, scrollY / innerHeight); }, {passive:true});
+
+function resize(){
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w/h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock();
+function tick(){
+  const t = clock.getElapsedTime();
+  const wide = innerWidth > 800;
+  const beat = reduce ? 1 : 1 + Math.pow(Math.max(0, Math.sin(t*2.6)), 8) * .06 + pulse*.18;
+  pulse *= .9;
+
+  // hero heart: centered in the hero, slides aside when scrolling
+  const targetX = wide ? -3.3*scrollP : 0;
+  const targetY = (wide ? .9 : 2.2) - (wide ? 0 : 1.2*scrollP);
+  hero.position.x += (targetX - hero.position.x) * .08;
+  hero.position.y += (targetY + (reduce?0:Math.sin(t)*.15) - hero.position.y) * .08;
+  const base = (wide ? 3.4 : 2.5) * (1 - .25*scrollP);
+  hero.scale.setScalar(base * beat);
+  hero.rotation.y = reduce ? 0 : Math.sin(t*.5)*.5 + mouse.x*.5 + scrollP*Math.PI*1.5;
+  hero.rotation.x = mouse.y*.25;
+  halo.position.copy(hero.position);
+  halo.scale.setScalar(base/3.4);
+  orbit.rotation.z = reduce ? 0 : t*.9;
+  gift.position.x = wide ? 4.6 : 1.1;
+  gift.position.y = (wide ? -2.2 : -3) + (reduce ? 0 : Math.sin(t*1.2)*.15);
+  gift.rotation.y = reduce ? .4 : t*.5;
+  stars.forEach(st => { st.rotation.y += st.userData.spin; st.rotation.x += st.userData.spin*.6; });
+
+  minis.forEach(m => {
+    m.rotation.y += m.userData.spin; m.rotation.z = Math.sin(t*.4 + m.userData.bob)*.3;
+    m.position.y = m.userData.base + (reduce?0:Math.sin(t*.6 + m.userData.bob)*.6);
+    m.position.x = m.userData.x * (wide ? 1 : .4);
+  });
+  sparkles.rotation.y = reduce ? 0 : t*.02;
+  camera.position.y = -scrollP*.8;
+
+  for(let i=bursts.length-1;i>=0;i--){
+    const b = bursts[i];
+    b.position.add(b.userData.v); b.userData.v.y -= .0008;
+    b.rotation.y += .08; b.material.opacity -= .012;
+    if(b.material.opacity <= 0){ scene.remove(b); b.material.dispose(); bursts.splice(i,1); }
+  }
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+tick();
+}
+
+// load three.js (backup source if the first one is blocked), then start the scene
+(function(){
+  if (window.THREE) return start3D();
+  var s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+  s.onload = start3D;
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>
